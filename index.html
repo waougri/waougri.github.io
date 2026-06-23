@@ -1,241 +1,507 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AO's Portfolio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        border: "hsl(240 3.7% 15.9%)",
-                        background: "#0f0711", /* Deepest foundation shade */
-                        foreground: "hsl(0 0% 98%)",
-                        primary: "#b3346b",    /* Foundation Magenta */
-                        secondary: "#2c6385",  /* Foundation Blue */
-                        accent: "#3b1340",     /* Foundation Purple */
-                        muted: {
-                            DEFAULT: "hsl(240 3.7% 15.9%)",
-                            foreground: "#94a3b8",
-                        },
-                    },
-                    fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                }
-            }
-        }
-    </script>
-    <style>
-        .glass-card {
-            background: linear-gradient(145deg, rgba(59, 19, 64, 0.2) 0%, rgba(15, 7, 17, 0.6) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .glass-card:hover {
-            border-color: var(--primary);
-            box-shadow: 0 0 30px rgba(179, 52, 107, 0.15);
-        }
-        .text-gradient {
-            background: linear-gradient(to right, #ffffff, #b3346b, #2c6385);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        ::selection { background: #b3346b; color: white; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayman Ougri (0xd4)</title>
+<meta name="description" content="Systems engineer. Founder, hexd4. C++, Rust, and Linux internals.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS
+   bg        #0a0a0b   near-black, not pure black
+   surface   #131316   panel / card surface
+   border    #232328   hairline rule
+   text      #e8e6e3   warm off-white, primary copy
+   muted     #6b6b72   secondary copy, comments, metadata
+   accent    #a78bfa   muted violet, Gentoo's brand purple adapted
+
+   LANGUAGE COLORS (used to tag stacks throughout the page)
+   cpp/c   #6fa8dc   blue
+   rust    #e0824f   rust orange
+   python  #e6c84f   gold
+   ts/js   #4fb8c4   teal
+   java    #c2785a   coffee brown
+   c#      #d17fa5   magenta
+   infra   accent    shares the site accent (linux, db, ci/cd)
+   ============================================================ */
+:root{
+  --bg:#0a0a0b;
+  --surface:#131316;
+  --border:#232328;
+  --text:#e8e6e3;
+  --muted:#6b6b72;
+  --accent:#a78bfa;
+  --accent-dim:#6d5dab;
+  --lang-cpp:#6fa8dc;
+  --lang-rust:#e0824f;
+  --lang-py:#e6c84f;
+  --lang-ts:#4fb8c4;
+  --lang-java:#c2785a;
+  --lang-cs:#d17fa5;
+  --mono:'JetBrains Mono','Google Sans Code',ui-monospace,'Fira Code',Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
+  --maxw:880px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent;}
+a:hover, a:focus-visible{border-bottom-color:var(--accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+.mono{font-family:var(--mono);}
+.muted{color:var(--muted);}
+
+/* language utility colors, reused across tags, badges, lists */
+.lang-cpp{color:var(--lang-cpp);}
+.lang-rust{color:var(--lang-rust);}
+.lang-py{color:var(--lang-py);}
+.lang-ts{color:var(--lang-ts);}
+.lang-java{color:var(--lang-java);}
+.lang-cs{color:var(--lang-cs);}
+.lang-infra{color:var(--accent);}
+
+/* NAV */
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(10,10,11,0.85);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;max-width:var(--maxw);margin:0 auto;
+  font-family:var(--mono);font-size:14px;
+}
+nav .logo{color:var(--text);font-weight:700;}
+nav .logo span{color:var(--accent);}
+nav .links{display:flex;gap:20px;flex-wrap:wrap;}
+nav .links a{color:var(--muted);}
+nav .links a:hover{color:var(--accent);}
+
+/* HERO */
+.hero{padding:80px 0 56px;border-bottom:1px solid var(--border);}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:18px;}
+.prompt-line{font-family:var(--mono);font-size:15px;color:var(--muted);margin-bottom:6px;}
+.prompt-line .sym{color:var(--accent);}
+h1.title{
+  font-family:var(--mono);font-weight:700;
+  font-size:clamp(28px,5vw,42px);
+  margin:0 0 18px;line-height:1.25;
+  color:var(--text);
+}
+h1.title .alias{color:var(--accent);}
+.hero p.lede{font-size:17px;color:var(--text);max-width:560px;margin:0 0 32px;}
+.hero p.lede .muted-i{color:var(--muted);}
+
+/* terminal widget */
+.term{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:16px 18px;font-family:var(--mono);font-size:14px;
+  max-width:560px;
+}
+.term-log{min-height:20px;margin-bottom:8px;}
+.term-log div{color:var(--muted);margin:2px 0;}
+.term-log div.echo{color:var(--text);}
+.term-row{display:flex;align-items:center;gap:8px;}
+.term-row .sym{color:var(--accent);flex-shrink:0;}
+.term-row input{
+  flex:1;background:transparent;border:none;color:var(--text);
+  font-family:var(--mono);font-size:14px;outline:none;
+}
+.term-row input::placeholder{color:var(--muted);}
+
+/* SECTIONS */
+section{padding:64px 0;border-bottom:1px solid var(--border);scroll-margin-top:70px;}
+section:last-of-type{border-bottom:none;}
+section h2.heading{
+  font-family:var(--mono);font-size:13px;color:var(--accent);
+  margin:0 0 24px;letter-spacing:0.02em;font-weight:500;
+}
+.about p{max-width:620px;font-size:16px;color:var(--text);margin:0 0 16px;}
+
+/* EXPERIENCE timeline */
+.timeline{position:relative;padding-left:24px;}
+.timeline::before{
+  content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--border);
+}
+.t-item{position:relative;padding-bottom:32px;}
+.t-item:last-child{padding-bottom:0;}
+.t-item::before{
+  content:"";position:absolute;left:-24px;top:5px;width:7px;height:7px;
+  border-radius:50%;background:var(--accent);transform:translateX(-3.5px);
+}
+.t-role{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);}
+.t-org{font-family:var(--mono);font-size:15px;color:var(--accent);}
+.t-date{font-family:var(--mono);font-size:13px;color:var(--muted);margin:2px 0 10px;}
+.t-desc{font-size:15px;color:var(--text);max-width:600px;margin:0;}
+.tag-row{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:11px;color:var(--muted);
+  border:1px solid var(--border);padding:2px 8px;border-radius:4px;
+}
+.tag-cpp{color:var(--lang-cpp);border-color:var(--lang-cpp);}
+.tag-rust{color:var(--lang-rust);border-color:var(--lang-rust);}
+.tag-py{color:var(--lang-py);border-color:var(--lang-py);}
+.tag-ts{color:var(--lang-ts);border-color:var(--lang-ts);}
+.tag-java{color:var(--lang-java);border-color:var(--lang-java);}
+.tag-cs{color:var(--lang-cs);border-color:var(--lang-cs);}
+
+/* WORK grid */
+.work-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:640px){.work-grid{grid-template-columns:1fr;}}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:20px;display:flex;flex-direction:column;gap:10px;
+}
+.card .path{font-family:var(--mono);font-size:12px;color:var(--muted);}
+.card .path .accentpart{color:var(--accent);}
+.card h3{font-family:var(--mono);font-size:17px;margin:0;color:var(--text);}
+.card .status{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;}
+.card p{font-size:14px;color:var(--text);margin:0;flex-grow:1;}
+.card .tag-row{margin-top:0;}
+.card .link{font-family:var(--mono);font-size:12px;}
+
+/* dabbles listing */
+.dabbles{font-family:var(--mono);font-size:13px;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.dabble-row{
+  display:flex;gap:16px;padding:10px 16px;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.dabble-row:last-child{border-bottom:none;}
+.dabble-row .perm{color:var(--muted);min-width:96px;}
+.dabble-row .name{color:var(--text);min-width:160px;font-weight:500;}
+.dabble-row .desc{color:var(--muted);}
+
+/* stack */
+.stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+@media (max-width:640px){.stack-grid{grid-template-columns:1fr;}}
+.stack-col h3{font-family:var(--mono);font-size:13px;color:var(--text);margin:0 0 12px;text-transform:uppercase;letter-spacing:0.05em;}
+.stack-col ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:14px;}
+.stack-col li{padding:4px 0;}
+
+/* contact / footer */
+.contact p.cta{font-size:18px;max-width:480px;margin:0 0 24px;}
+.contact .links{display:flex;gap:20px;font-family:var(--mono);font-size:14px;flex-wrap:wrap;}
+footer{padding:32px 0;font-family:var(--mono);font-size:12px;color:var(--muted);}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto;}
+}
+</style>
 </head>
-<body class="bg-background text-foreground antialiased font-sans">
+<body>
 
-    <nav class="fixed top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
-        <div class="container mx-auto flex h-16 items-center justify-between px-6">
-            <span class="font-bold tracking-tighter text-2xl">AO<span class="text-primary">.</span></span>
-            <div class="hidden md:flex gap-8 text-sm font-medium tracking-wide">
-                <a href="#experience" class="hover:text-primary transition-colors uppercase tracking-widest">Experience</a>
-                <a href="#projects" class="hover:text-primary transition-colors uppercase tracking-widest">Projects</a>
-                <a href="#skills" class="hover:text-primary transition-colors uppercase tracking-widest">Stack</a>
-            </div>
-            <a href="mailto:waougri@gmail.com" class="bg-foreground text-background px-4 py-2 rounded text-xs font-bold uppercase tracking-tighter hover:bg-primary hover:text-white transition-all">Get in Touch</a>
+<header>
+  <nav>
+    <a href="#top" class="logo">~/ao<span>.</span></a>
+    <div class="links">
+      <a href="#about">./about</a>
+      <a href="#work">./work</a>
+      <a href="#stack">./stack</a>
+      <a href="#contact">./contact</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="eyebrow">systems engineer · founder, hexd4</div>
+      <div class="prompt-line"><span class="sym">$</span> <span id="typed-cmd"></span></div>
+      <h1 class="title">ayman ougri (<span class="alias">0xd4</span>)</h1>
+      <p class="lede">I build close to the metal. C++, Rust, and Linux internals.
+        <span class="muted-i">Daily driver is Gentoo, compiled from source, because I want to know exactly what's running and why.</span>
+      </p>
+
+      <div class="term">
+        <div class="term-log" id="term-log"></div>
+        <div class="term-row">
+          <span class="sym">$</span>
+          <input id="term-input" type="text" placeholder="type 'help'" autocomplete="off" spellcheck="false">
         </div>
-    </nav>
+      </div>
+    </div>
+  </section>
 
-    <main class="container mx-auto px-6">
-        
-        <section class="min-height-[90vh] flex flex-col justify-center items-center text-center pt-40 pb-32">
-            <div data-aos="fade-down" class="mb-6 px-4 py-1 border border-secondary/30 bg-secondary/10 rounded-full text-secondary text-xs font-mono">
-                &lt; Founder & Lead Engineer @ Starlith Labs /&gt;
-            </div>
-            <h1 data-aos="fade-up" class="text-6xl md:text-8xl font-bold tracking-tighter mb-6 text-gradient">
-                Ayman Ougri
-            </h1>
-            <p data-aos="fade-up" data-aos-delay="100" class="max-w-2xl text-muted-foreground text-lg md:text-xl leading-relaxed">
-                Building high-performance systems and scalable software infrastructure. 
-                Expertise in <span class="text-foreground">C++</span>, <span class="text-foreground">Rust</span>, and <span class="text-foreground">Distributed Architecture</span>.
-            </p>
-            <div data-aos="fade-up" data-aos-delay="200" class="flex gap-4 mt-10">
-                <a href="#projects" class="bg-primary px-6 py-3 rounded-md font-bold text-sm shadow-lg shadow-primary/20">VIEW WORK</a>
-                <a href="https://github.com/waougri" target="_blank" class="border border-border px-6 py-3 rounded-md font-bold text-sm hover:bg-muted transition-all">GITHUB</a>
-            </div>
-        </section>
+  <section id="about" class="about">
+    <div class="wrap">
+      <h2 class="heading">// about</h2>
+      <p>I'm a systems engineer. I care about what's actually happening under the abstraction: the kernel, the allocator, the wire protocol, not just the framework sitting on top of it.</p>
+      <p>I founded <strong>hexd4 (0xd4)</strong> to build software the way I think it should be: lean, fast, and built to outlast the next framework cycle. We do two things: B2B systems consulting for teams who need something built right, and SaaS products designed around the problem instead of the upsell.</p>
+      <p>Outside client work, I run Gentoo as my daily driver, kernel and toolchains compiled from source. Most of what I build starts from the same question: <em>does this actually need to be this heavy?</em></p>
+    </div>
+  </section>
 
-        <section id="experience" class="py-24 border-t border-border">
-            <h2 class="text-sm font-mono text-primary uppercase tracking-[0.3em] mb-12">Experience</h2>
-            <div class="space-y-12">
-                
-                <div data-aos="fade-up" class="glass-card p-8 rounded-2xl relative overflow-hidden">
-                    <div class="flex flex-col md:flex-row justify-between items-start mb-6">
-                        <div>
-                            <h3 class="text-3xl font-bold">Starlith Labs</h3>
-                            <p class="text-secondary text-lg">CEO & Lead Software Engineer</p>
-                        </div>
-                        <span class="font-mono text-muted-foreground text-sm mt-2 md:mt-0">Aug 2024 — Present</span>
-                    </div>
-                    <p class="text-muted-foreground mb-6">Founder and lead developer delivering full-stack solutions and custom application development. Architecting scalable systems using C++, Rust, and Python.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-3 py-1 bg-accent/30 rounded text-xs font-mono">Software Infrastructure</span>
-                        <span class="px-3 py-1 bg-accent/30 rounded text-xs font-mono">System Architecture</span>
-                        <span class="px-3 py-1 bg-accent/30 rounded text-xs font-mono">Performance Tuning</span>
-                    </div>
-                </div>
+  <section id="experience">
+    <div class="wrap">
+      <h2 class="heading">// experience</h2>
+      <div class="timeline">
 
-                <div data-aos="fade-up" class="glass-card p-8 rounded-2xl">
-                    <div class="flex flex-col md:flex-row justify-between items-start mb-6">
-                        <div>
-                            <h3 class="text-2xl font-bold">Axentra OS</h3>
-                            <p class="text-secondary">Python & FastAPI Back-End Intern</p>
-                        </div>
-                        <span class="font-mono text-muted-foreground text-sm">Oct 2024 — Nov 2025</span>
-                    </div>
-                    <ul class="text-muted-foreground space-y-2 text-sm">
-                        <li>• Implemented real-time API integration with Shiprocket handling live webhook processing.</li>
-                        <li>• Built secure FastAPI endpoints with request validation and reliable event processing.</li>
-                        <li>• Collaborated on Agile feature development and unit/integration testing.</li>
-                    </ul>
-                </div>
-
-                <div data-aos="fade-up" class="glass-card p-8 rounded-2xl">
-                    <div class="flex flex-col md:flex-row justify-between items-start mb-6">
-                        <div>
-                            <h3 class="text-2xl font-bold">VNB-IT</h3>
-                            <p class="text-secondary">Backend Developer Intern</p>
-                        </div>
-                        <span class="font-mono text-muted-foreground text-sm">Sep 2025 — Oct 2025</span>
-                    </div>
-                    <ul class="text-muted-foreground space-y-2 text-sm">
-                        <li>• Optimized PostgreSQL databases with transaction handling and complex query tuning.</li>
-                        <li>• Managed data layers using TypeORM/Sequelize for Node.js/Express environments.</li>
-                        <li>• Secured API endpoints with JWT-based authentication and RBAC.</li>
-                    </ul>
-                </div>
-
-            </div>
-        </section>
-
-        <section id="projects" class="py-24 border-t border-border">
-            <h2 class="text-sm font-mono text-primary uppercase tracking-[0.3em] mb-12">Featured Systems</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
-                <div data-aos="zoom-in" class="glass-card p-8 rounded-2xl group">
-                    <div class="flex justify-between items-start mb-4">
-                        <i class="fa-solid fa-palette text-3xl text-primary"></i>
-                        <a href="https://github.com/waougri/giftint" target="_blank" class="text-muted-foreground hover:text-white transition-colors"><i class="fa-brands fa-github text-2xl"></i></a>
-                    </div>
-                    <h3 class="text-2xl font-bold group-hover:text-primary transition-colors">giftint</h3>
-                    <p class="text-muted-foreground mt-2 mb-6">A high-performance CLI tool written in Rust for GIF recoloring. Implements advanced color quantization and palette mapping algorithms.</p>
-                    <div class="flex gap-3">
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">RUST</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">IMAGE PROCESSING</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">ALGORITHMS</span>
-                    </div>
-                </div>
-
-                <div data-aos="zoom-in" data-aos-delay="100" class="glass-card p-8 rounded-2xl group">
-                    <div class="flex justify-between items-start mb-4">
-                        <i class="fa-solid fa-server text-3xl text-secondary"></i>
-                        <a href="https://github.com/waougri/httpxx" target="_blank" class="text-muted-foreground hover:text-white transition-colors"><i class="fa-brands fa-github text-2xl"></i></a>
-                    </div>
-                    <h3 class="text-2xl font-bold group-hover:text-secondary transition-colors">HTTPxx</h3>
-                    <p class="text-muted-foreground mt-2 mb-6">Multi-threaded C++ web server handling 15k RPS. Optimized memory management for 35% throughput increase.</p>
-                    <div class="flex gap-3">
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">C++</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">NETWORKING</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">PERFORMANCE</span>
-                    </div>
-                </div>
-
-                <div data-aos="zoom-in" class="glass-card p-8 rounded-2xl group md:col-span-2">
-                    <div class="flex justify-between items-start mb-4">
-                        <i class="fa-solid fa-bolt text-3xl text-primary"></i>
-                        <a href="https://crownpointconsult.com/" target="_blank" class="text-muted-foreground hover:text-white transition-colors"><i class="fa-solid fa-link text-2xl"></i></a>
-                    </div>
-                    <h3 class="text-2xl font-bold group-hover:text-primary transition-colors">Crown Point Consulting</h3>
-                    <p class="text-muted-foreground mt-2 mb-6">Corporate platform and internal automation tools. Focused on HTTP/2 optimization, PWA functionality, and sub-second load times using Netlify and Tailwind.</p>
-                    <div class="flex gap-3">
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">TAILWIND</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">AUTOMATION</span>
-                        <span class="text-[10px] font-bold px-2 py-1 border border-border rounded">PWA</span>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <section id="skills" class="py-24 border-t border-border">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-                <div>
-                    <h2 class="text-sm font-mono text-primary uppercase tracking-[0.3em] mb-6">Low Level</h2>
-                    <div class="space-y-4 font-mono text-sm">
-                        <div class="flex justify-between border-b border-border pb-2"><span>C++20</span><span class="text-primary">Advanced</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>Rust</span><span class="text-primary">Intermediate</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>Multithreading</span><span class="text-primary">Expert</span></div>
-                    </div>
-                </div>
-                <div>
-                    <h2 class="text-sm font-mono text-secondary uppercase tracking-[0.3em] mb-6">Distributed</h2>
-                    <div class="space-y-4 font-mono text-sm">
-                        <div class="flex justify-between border-b border-border pb-2"><span>Python/FastAPI</span><span class="text-secondary">Advanced</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>Node.js</span><span class="text-secondary">Advanced</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>PostgreSQL</span><span class="text-secondary">Expert</span></div>
-                    </div>
-                </div>
-                <div>
-                    <h2 class="text-sm font-mono text-primary uppercase tracking-[0.3em] mb-6">Infrastructure</h2>
-                    <div class="space-y-4 font-mono text-sm">
-                        <div class="flex justify-between border-b border-border pb-2"><span>Docker/Linux</span><span class="text-primary">Advanced</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>CI/CD</span><span class="text-primary">Advanced</span></div>
-                        <div class="flex justify-between border-b border-border pb-2"><span>Network Sec</span><span class="text-primary">Certified</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="py-20 border-t border-border bg-black/20">
-        <div class="container mx-auto px-6 flex flex-col md:row justify-between items-center gap-8">
-            <div class="text-center md:text-left">
-                <p class="font-bold text-xl">Ayman Ougri</p>
-                <p class="text-muted-foreground text-sm">Computer Science @ UoPeople (2025)</p>
-            </div>
-            <div class="flex gap-6 text-2xl">
-                <a href="https://github.com/waougri" class="hover:text-primary transition-colors"><i class="fa-brands fa-github"></i></a>
-                <a href="mailto:waougri@gmail.com" class="hover:text-primary transition-colors"><i class="fa-solid fa-envelope"></i></a>
-            </div>
-            <p class="text-[10px] uppercase tracking-widest text-muted-foreground">© 2026 Starlith Labs. All rights reserved.</p>
+        <div class="t-item">
+          <div class="t-role">Founder &amp; Lead Engineer</div>
+          <div class="t-org">hexd4 (0xd4)</div>
+          <div class="t-date">Aug 2024 to present</div>
+          <p class="t-desc">Founded and lead engineering for hexd4: systems consulting and SaaS products held to a strict no-bloat standard. Architecture, performance tuning, and infrastructure across C++, Rust, and Python.</p>
+          <div class="tag-row">
+            <span class="tag tag-cpp">C++</span>
+            <span class="tag tag-rust">Rust</span>
+            <span class="tag tag-py">Python</span>
+          </div>
         </div>
-    </footer>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init({ duration: 1000, once: true, offset: 50 });
-    </script>
+        <div class="t-item">
+          <div class="t-role">Primary Developer</div>
+          <div class="t-org"><a href="https://crownpointconsult.com">Crown Point Consulting</a></div>
+          <div class="t-date">Client engagement, ongoing</div>
+          <p class="t-desc">Crown Point Consulting runs sterile processing audits and compliance consulting for healthcare facilities. I built and maintain Realm, their internal audit platform, end-to-end. This is a build-and-own engagement, not a vendor seat.</p>
+          <div class="tag-row">
+            <span class="tag">closed source</span>
+            <span class="tag">client engagement</span>
+          </div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-role">Backend Intern</div>
+          <div class="t-org">Axentra OS</div>
+          <div class="t-date">Oct 2024 to Nov 2025</div>
+          <p class="t-desc">Axentra OS builds an all-in-one operations platform for Shopify merchants: orders, subscriptions, CRM, and analytics in one system. Built real-time API integration with Shiprocket for live webhook processing, and FastAPI endpoints with request validation for reliable event handling under production load.</p>
+          <div class="tag-row">
+            <span class="tag tag-py">Python</span>
+            <span class="tag">FastAPI</span>
+          </div>
+        </div>
+
+        <div class="t-item">
+          <div class="t-role">Backend Developer Intern</div>
+          <div class="t-org">VNB-IT</div>
+          <div class="t-date">Sep 2025 to Oct 2025</div>
+          <p class="t-desc">VNB-IT is an IT services and custom software consultancy with an engineering team based in Morocco. Tuned PostgreSQL under real transaction load: query optimization and schema work. Managed data layers with TypeORM and Sequelize across Node.js and Express services, secured with JWT and role-based access.</p>
+          <div class="tag-row">
+            <span class="tag tag-ts">Node.js</span>
+            <span class="tag">PostgreSQL</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <h2 class="heading">// featured work</h2>
+      <div class="work-grid">
+
+        <div class="card">
+          <div class="path">~/work/<span class="accentpart">realm</span></div>
+          <h3>Realm</h3>
+          <div class="status">closed source · client engagement</div>
+          <p>An internal audit platform built for <a href="https://crownpointconsult.com">Crown Point Consulting</a>'s sterile processing compliance audits: real inspections for real healthcare facilities, not a demo. Closed source, built and run end-to-end.</p>
+          <div class="tag-row">
+            <span class="tag">closed source</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="path">~/work/<span class="accentpart">vpn-tui</span></div>
+          <h3>WireGuard TUI</h3>
+          <div class="status">in progress</div>
+          <p>A terminal UI for switching WireGuard configs without leaving the keyboard. Started after chasing down a real IP-leak bug on my own Gentoo box.</p>
+          <div class="tag-row">
+            <span class="tag tag-cpp">C++</span>
+            <span class="tag">FTXUI</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="path">~/work/<span class="accentpart">stackd</span></div>
+          <h3>Stackd</h3>
+          <div class="status">in progress</div>
+          <p>Axum and SQLite backend with JWT auth and a QR-pairing flow, paired with a native Android scanner app in Kotlin and Material 3.</p>
+          <div class="tag-row">
+            <span class="tag tag-rust">Rust</span>
+            <span class="tag">Kotlin</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="path">~/work/<span class="accentpart">httpxx</span></div>
+          <h3>HTTPxx</h3>
+          <div class="status">15k rps</div>
+          <p>Multithreaded HTTP server with hand-tuned memory management: a 35% throughput gain over the naive version.</p>
+          <div class="tag-row">
+            <span class="tag tag-cpp">C++</span>
+          </div>
+          <a class="link" href="https://github.com/waougri/httpxx">github.com/waougri/httpxx &rarr;</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="dabbles">
+    <div class="wrap">
+      <h2 class="heading">// also built</h2>
+      <p class="muted mono" style="font-size:13px;margin:0 0 16px;">$ ls -la ~/dabbles</p>
+      <div class="dabbles">
+        <div class="dabble-row">
+          <span class="perm">-rw-r--r--</span>
+          <span class="name">giftint</span>
+          <span class="desc"><span class="lang-rust">rust</span> cli, gif recoloring and palette quantization &middot; <a href="https://github.com/waougri/giftint">github</a></span>
+        </div>
+        <div class="dabble-row">
+          <span class="perm">-rw-r--r--</span>
+          <span class="name">graphxx</span>
+          <span class="desc"><span class="lang-cpp">c++</span> / sfml graphics experiments</span>
+        </div>
+        <div class="dabble-row">
+          <span class="perm">-rw-r--r--</span>
+          <span class="name">lexia</span>
+          <span class="desc"><span class="lang-cs">c#</span> llm chatbot</span>
+        </div>
+        <div class="dabble-row">
+          <span class="perm">-rw-r--r--</span>
+          <span class="name">maintenance-app</span>
+          <span class="desc"><span class="lang-java">java</span> / spring boot</span>
+        </div>
+        <div class="dabble-row">
+          <span class="perm">-rw-r--r--</span>
+          <span class="name">haouta-marketplace</span>
+          <span class="desc"><span class="lang-ts">typescript</span> marketplace build</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="wrap">
+      <h2 class="heading">// stack</h2>
+      <div class="stack-grid">
+        <div class="stack-col">
+          <h3>Systems</h3>
+          <ul>
+            <li><span class="lang-cpp">&ndash; C++</span></li>
+            <li><span class="lang-rust">&ndash; Rust</span></li>
+            <li><span class="lang-cpp">&ndash; C</span></li>
+          </ul>
+        </div>
+        <div class="stack-col">
+          <h3>Application</h3>
+          <ul>
+            <li><span class="lang-ts">&ndash; TypeScript / JavaScript</span></li>
+            <li><span class="lang-py">&ndash; Python</span></li>
+            <li><span class="lang-java">&ndash; Java / Spring Boot</span></li>
+            <li><span class="lang-cs">&ndash; C#</span></li>
+          </ul>
+        </div>
+        <div class="stack-col">
+          <h3>Infrastructure</h3>
+          <ul>
+            <li><span class="lang-infra">&ndash; Linux (Gentoo)</span></li>
+            <li><span class="lang-infra">&ndash; Docker</span></li>
+            <li><span class="lang-infra">&ndash; PostgreSQL / SQLite</span></li>
+            <li><span class="lang-infra">&ndash; CI/CD</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <h2 class="heading">// contact</h2>
+      <p class="cta">Building something that needs to be fast, lean, and actually correct? Let's talk.</p>
+      <div class="links">
+        <a href="mailto:waougri@gmail.com">waougri@gmail.com</a>
+        <a href="https://github.com/waougri">github.com/waougri</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 hexd4. Real software for real problems.</div>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // typewriter for hero command line
+  var typedEl = document.getElementById('typed-cmd');
+  var phrase = 'whoami';
+  if (reduced) {
+    typedEl.textContent = phrase;
+  } else {
+    var i = 0;
+    (function type(){
+      typedEl.textContent = phrase.slice(0, i);
+      i++;
+      if (i <= phrase.length) setTimeout(type, 90);
+    })();
+  }
+
+  // interactive terminal
+  var log = document.getElementById('term-log');
+  var input = document.getElementById('term-input');
+
+  function println(text, isEcho){
+    var div = document.createElement('div');
+    if (isEcho) div.className = 'echo';
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function scrollToId(id){
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
+  }
+
+  var commands = {
+    help: function(){ return "available: about, work, stack, contact, whoami, ls, sudo, gentoo, clear"; },
+    about: function(){ scrollToId('about'); return 'opening ~/about ...'; },
+    work: function(){ scrollToId('work'); return 'opening ~/work ...'; },
+    stack: function(){ scrollToId('stack'); return 'opening ~/stack ...'; },
+    contact: function(){ scrollToId('contact'); return 'opening ~/contact ...'; },
+    whoami: function(){ return 'ayman ougri (0xd4), founder @ hexd4'; },
+    ls: function(){ return 'about/  work/  stack/  dabbles/  contact/'; },
+    gentoo: function(){ return 'btw i use gentoo. compiled, not installed.'; }
+  };
+
+  input.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var raw = input.value;
+    var cmd = raw.trim();
+    if (!cmd) return;
+    println('$ ' + raw, true);
+
+    var name = cmd.split(' ')[0].toLowerCase();
+
+    if (name === 'clear') {
+      log.innerHTML = '';
+    } else if (name === 'sudo') {
+      println("nice try, i don't hand out root to strangers. try 'contact' instead.");
+    } else if (commands[name]) {
+      println(commands[name]());
+    } else {
+      println("command not found: " + name + ". try 'help'");
+    }
+    input.value = '';
+  });
+})();
+</script>
+
 </body>
 </html>
